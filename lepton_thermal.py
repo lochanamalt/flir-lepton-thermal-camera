@@ -139,6 +139,32 @@ class LeptonThermalCamera:
 
         return filename
 
+    def capture_once(self):
+        """
+        Capture thermal image once
+        """
+        if self.cap is None:
+            raise RuntimeError("Camera not opened. Call open() first.")
+
+        print("Starting to capture thermal image...")
+
+        try:
+            timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
+
+            frame, celsius_temp = self.capture_frame()
+
+            if self.save_celsius_images:
+                self.save_frame(celsius_temp, timestamp, True)
+
+            if self.save_colored_image:
+                self.save_colored(frame, timestamp)
+
+        except Exception as e:
+            print("[Error]", e)
+
+        finally:
+            self.close()
+
     def start_capture_loop(self):
         """
         Begin an infinite capture loop. Press Ctrl+C to exit.
